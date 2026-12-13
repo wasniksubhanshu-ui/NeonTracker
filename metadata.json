@@ -1,0 +1,6 @@
+{
+  "name": "NeonTracker",
+  "description": "AI Personal Finance and Expense Analyzer using machine learning to categorize spending patterns and generate actionable budget recommendations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

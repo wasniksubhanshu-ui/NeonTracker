@@ -1,0 +1,326 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Personal finance profile settings and monthly income baseline for an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display name of the user."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 120,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+          "description": "Verified email address of the user (PII restricted to owner)."
+        },
+        "monthlyIncome": {
+          "type": "number",
+          "description": "Target monthly take-home income."
+        },
+        "currency": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 3,
+          "pattern": "^[A-Z]{3}$",
+          "description": "Preferred ISO 4217 3-letter currency code."
+        },
+        "seededSampleData": {
+          "type": "boolean",
+          "description": "Tracks whether the user opted to load sample transactions."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "email",
+        "monthlyIncome",
+        "currency",
+        "seededSampleData",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Individual income or expense entry with ML categorization metadata.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "merchant": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Merchant or payee name."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240,
+          "description": "Optional memo or line-item note."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Positive transaction amount."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["expense", "income"],
+          "minLength": 6,
+          "maxLength": 7,
+          "description": "Cashflow direction."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Housing",
+            "Groceries",
+            "Dining",
+            "Transport",
+            "Utilities",
+            "Healthcare",
+            "Entertainment",
+            "Shopping",
+            "Subscriptions",
+            "Travel",
+            "Education",
+            "Income",
+            "Savings",
+            "Other"
+          ],
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Spending or income category."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "description": "ISO date YYYY-MM-DD."
+        },
+        "isRecurring": {
+          "type": "boolean",
+          "description": "Indicates a recurring charge or subscription."
+        },
+        "aiCategorized": {
+          "type": "boolean",
+          "description": "Whether category was assigned by ML."
+        },
+        "aiConfidence": {
+          "type": "number",
+          "description": "ML classification confidence from 0 to 1."
+        },
+        "aiReason": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Brief rationale from ML categorization."
+        },
+        "datasetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Identifier grouping transactions from the same uploaded CSV/Excel file or manual ledger."
+        },
+        "datasetName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Human-readable name of the uploaded CSV/Excel file or dataset."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "merchant",
+        "description",
+        "amount",
+        "type",
+        "category",
+        "date",
+        "isRecurring",
+        "aiCategorized",
+        "aiConfidence",
+        "aiReason",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Budget": {
+      "title": "Budget",
+      "description": "Monthly spending cap per expense category.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Housing",
+            "Groceries",
+            "Dining",
+            "Transport",
+            "Utilities",
+            "Healthcare",
+            "Entertainment",
+            "Shopping",
+            "Subscriptions",
+            "Travel",
+            "Education",
+            "Savings",
+            "Other"
+          ],
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Expense category governed by this budget."
+        },
+        "monthlyLimit": {
+          "type": "number",
+          "description": "Monthly target ceiling in user currency."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["manual", "ai_recommended"],
+          "minLength": 6,
+          "maxLength": 14,
+          "description": "Whether set manually or applied from AI recommendations."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "userId",
+        "category",
+        "monthlyLimit",
+        "source",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SpendingInsight": {
+      "title": "SpendingInsight",
+      "description": "Saved ML analysis snapshot with detected spending patterns, anomalies, and budget recommendations.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600,
+          "description": "Concise executive summary of financial patterns."
+        },
+        "savingsPotential": {
+          "type": "number",
+          "description": "Estimated monthly savings potential."
+        },
+        "patterns": {
+          "type": "array",
+          "description": "Detected spending patterns (max 10 items)."
+        },
+        "anomalies": {
+          "type": "array",
+          "description": "Unusual spending alerts (max 10 items)."
+        },
+        "recommendations": {
+          "type": "array",
+          "description": "Per-category budget recommendations (max 14 items)."
+        },
+        "transactionCount": {
+          "type": "number",
+          "description": "Number of transactions analyzed."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when insight snapshot was saved."
+        }
+      },
+      "required": [
+        "userId",
+        "summary",
+        "savingsPotential",
+        "patterns",
+        "anomalies",
+        "recommendations",
+        "transactionCount",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user financial profile and preferences (owner-only PII isolation)."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "User's personal financial transactions subcollection."
+    },
+    "/users/{userId}/budgets/{budgetId}": {
+      "schema": { "$ref": "#/entities/Budget" },
+      "description": "User's monthly category budget targets subcollection."
+    },
+    "/users/{userId}/insights/{insightId}": {
+      "schema": { "$ref": "#/entities/SpendingInsight" },
+      "description": "Saved ML spending pattern analysis and budget recommendation snapshots."
+    }
+  }
+}
